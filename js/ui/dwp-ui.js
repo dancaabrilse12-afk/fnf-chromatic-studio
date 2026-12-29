@@ -41,9 +41,11 @@ export function initDwp() {
     $('#dwpStatus').textContent = 'Construyendo…';
     const name = safeName($('#dwpName').value);
     let r;
-    try { r = await runTask('dwp', { name, zones: state.dwpZones, opts: dwpOptions() }); }
+    const button = $('#dwpExport'); button.disabled = true;
+    try { r = await runTask('dwp', { name, zones: state.dwpZones, opts: dwpOptions() }, p => $('#dwpStatus').textContent = `Construyendo ${p.done}/${p.total}…`); }
     catch (e) { $('#dwpStatus').textContent = 'No creado'; throw e; }
+    finally { button.disabled = false; }
     download(r.dwp, `${r.name}.dwp`);
-    $('#dwpStatus').textContent = `Estructura verificada (${state.dwpZones.length} zonas). Falta probarlo en DirectWave.`;
+    $('#dwpStatus').textContent = `Estructura verificada (${state.dwpZones.length} zonas, ${(r.dwp.length/1048576).toFixed(1)} MB). Falta probarlo en DirectWave.`;
   });
 }

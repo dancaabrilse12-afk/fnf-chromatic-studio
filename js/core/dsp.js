@@ -16,19 +16,34 @@ export const fixLength = (chs, frames) => chs.map(c => { const o = new Float32Ar
 export const toMono = chs => chs.length === 1 ? chs[0] : chs[0].map((_, i) => chs.reduce((a, c) => a + c[i], 0) / chs.length);
 export const withChannels = (chs, n) => n === 1 ? [toMono(chs)] : [chs[0], chs[1] || chs[0]];
 
-export function resample(x, ratio) { // ratio = frecuencia entrada / salida; sinc con ventana Hann
+const PHASES = 512, kernels = new Map();
+function kernel(cutoff) { // filtro sinc precalculado por fase (mucho más rápido que calcularlo por muestra)
+  let k = kernels.get(cutoff);
+  if (k) return k;
+  const half = Math.ceil(16 / cutoff), taps = 2*half, table = new Float32Array((PHASES+1) * taps);
+  for (let p = 0; p <= PHASES; p++) {
+    let sum = 0; const row = p * taps;
+    for (let j = 0; j < taps; j++) {
+      const d = p/PHASES + half - 1 - j, a = Math.PI * d * cutoff;
+      const w = Math.abs(d) >= half ? 0 : (Math.abs(a) < 1e-9 ? 1 : Math.sin(a)/a) * (0.5 + 0.5*Math.cos(Math.PI*d/half));
+      table[row+j] = w; sum += w;
+    }
+    for (let j = 0; j < taps; j++) table[row+j] /= sum;
+  }
+  if (kernels.size > 64) kernels.clear();
+  kernels.set(cutoff, k = { half, taps, table });
+  return k;
+}
+export function resample(x, ratio) { // ratio = frecuencia entrada / salida
   if (Math.abs(ratio - 1) < 1e-9) return x.slice();
   const n = Math.max(1, Math.round(x.length / ratio)), out = new Float32Array(n);
-  const cutoff = Math.min(1, 1 / ratio), half = Math.ceil(16 / cutoff);
+  const { half, taps, table } = kernel(Math.min(1, 1 / ratio)), len = x.length;
   for (let i = 0; i < n; i++) {
-    const t = i * ratio, k0 = Math.floor(t);
-    let sum = 0, ws = 0;
-    for (let k = k0 - half + 1; k <= k0 + half; k++) {
-      const d = t - k, a = Math.PI * d * cutoff;
-      const w = (d === 0 ? 1 : Math.sin(a)/a) * (0.5 + 0.5 * Math.cos(Math.PI * d / half));
-      ws += w; if (k >= 0 && k < x.length) sum += x[k] * w;
-    }
-    out[i] = sum / ws;
+    const t = i * ratio, k0 = Math.floor(t), ph = (t - k0) * PHASES, p = ph | 0, f = ph - p;
+    const from = k0 - half + 1, r0 = p * taps, r1 = r0 + taps;
+    let sum = 0;
+    for (let j = Math.max(0, -from), end = Math.min(taps, len - from); j < end; j++) sum += x[from+j] * (table[r0+j] + (table[r1+j] - table[r0+j]) * f);
+    out[i] = sum;
   }
   return out;
 }

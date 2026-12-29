@@ -28,7 +28,7 @@ export const safeName = s => (s || '').replace(/[^\x20-\x7E]|[\\/:*?"<>|]/g, '')
 const RATE = 44100;
 
 /** zones: [{midi, channels, sampleRate}]. Siempre monolítico: PCM 16 bit estéreo 44,1 kHz dentro del .dwp */
-export function buildDwp(rawName, zones, opt = {}) {
+export function buildDwp(rawName, zones, opt = {}, onProgress = () => {}) {
   const { velLow = 0, velHigh = 127, loop = 'forward', loopStart = 51, loopEnd = 100, extendEdges = false, release = 0.18 } = opt;
   if (!zones.length) throw new Error('No hay zonas que exportar.');
   if (!(velLow >= 0 && velHigh <= 127 && velLow <= velHigh)) throw new Error('Rango de velocidad no válido.');
@@ -39,7 +39,9 @@ export function buildDwp(rawName, zones, opt = {}) {
   const template = parseChunks(hex(T.ZONE));
   const containers = sorted.map((z, i) => {
     const src = [z.channels[0], z.channels[1] || z.channels[0]];
-    const [left, right] = src.map(c => resample(c, z.sampleRate / RATE));
+    const left = resample(src[0], z.sampleRate / RATE);
+    const right = src[1] === src[0] ? left : resample(src[1], z.sampleRate / RATE); // mono: una sola vez
+    onProgress(i + 1, sorted.length);
     const frames = left.length, sample = `${name}_${flName(z.midi)}_${Math.max(1, velHigh)}`;
     const out = template.map(c => {
       let p = c.payload;

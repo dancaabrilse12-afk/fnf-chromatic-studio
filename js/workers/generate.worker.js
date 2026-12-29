@@ -7,7 +7,7 @@ const tasks = {
   generate: ({ samples, options }, post) => generate(samples, options, (done, total, label) => post({ type: 'progress', done, total, label })),
   detect: ({ audio, method, opts }) => (method === 'transients' ? detectTransients : detectSilences)(audio.channels, audio.sampleRate, opts),
   identify: ({ audio, regions, opts }) => identify(audio, regions, opts),
-  dwp: ({ name, zones, opts }) => { const r = buildDwp(name, zones, opts); verifyDwp(r, zones); return r; },
+  dwp: ({ name, zones, opts }, post) => { const r = buildDwp(name, zones, opts, (done, total) => post({ type: 'progress', done, total })); verifyDwp(r, zones); return r; },
 };
 self.onmessage = ({ data }) => {
   try {
