@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FNF Chromatic Studio</title>
+<meta name="theme-color" content="#14151a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>FNF <span>Chromatic Studio</span></h1>
+  <nav id="tabs">
+    <button data-tab="gen" class="on">Chromatic Generator</button>
+    <button data-tab="ext">Chromatic Extractor</button>
+    <button data-tab="edit">Waveform Editor</button>
+    <button data-tab="dwp">DirectWave Converter</button>
+    <button data-tab="proj">Project Manager</button>
+  </nav>
+  <button id="install" hidden>Instalar app</button>
+  <button id="stopAll">■ Stop</button>
+</header>
+
+<main>
+<section id="gen" class="tab on">
+  <div class="card">
+    <h2>1. Vocales de origen</h2>
+    <div class="row">
+      <label>Muestras <select id="count"><option>5</option><option>6</option><option>7</option></select></label>
+      <label class="btn">Importar varias<input type="file" id="multi" accept="audio/*,.wav" multiple hidden></label>
+      <span class="hint">Arrastra archivos a la zona o a cada ranura. Arrastra ⠿ para reordenar.</span>
+    </div>
+    <div id="slots"></div>
+  </div>
+  <div class="card">
+    <h2>2. Configuración</h2>
+    <div class="grid">
+      <label>Start Note <select id="noteIndex"></select></label>
+      <label>Start Octave <select id="octave"></select></label>
+      <label>Range (Semitones) <input type="number" id="range" min="1" max="128" value="36" step="1"></label>
+      <label>Orden <select id="order"><option value="sequential">Sequential</option><option value="shuffle">Shuffle</option><option value="random">Random</option></select></label>
+      <label>Afinación <select id="algorithm"><option value="psola">PSOLA (conserva duración)</option><option value="resample">Remuestreo (cambia duración)</option></select></label>
+      <label>Sample Gap (s) <input type="number" id="gap" min="0" value="0.3" step="0.05"></label>
+      <label>Fixed Note Length (s, 0 = original) <input type="number" id="fixedLength" min="0" value="0" step="0.05"></label>
+      <label>Fade In (ms) <input type="number" id="fadeIn" min="0" value="0"></label>
+      <label>Fade Out (ms) <input type="number" id="fadeOut" min="0" value="0"></label>
+      <label>Output Sample Rate <select id="sampleRate"><option>48000</option><option>44100</option><option>32000</option><option>22050</option><option>96000</option></select></label>
+      <label>Canales <select id="channels"><option value="1">Mono</option><option value="2">Stereo</option></select></label>
+      <label>Bit Depth <select id="bits"><option value="16">16 bit</option><option value="24">24 bit</option><option value="32">32 bit float</option></select></label>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="pitched" checked> Pitched / Retune</label>
+      <label class="chk"><input type="checkbox" id="normalize"> Peak Normalize</label>
+      <label class="chk"><input type="checkbox" id="dump"> Dump Individual Samples (ZIP al terminar)</label>
+    </div>
+    <div id="summary" class="summary"></div>
+    <div class="row">
+      <button id="generate" class="primary">Generar cromática</button>
+      <button id="cancel" hidden>Cancelar</button>
+      <progress id="progress" value="0" max="1"></progress><span id="status"></span>
+    </div>
+  </div>
+  <div class="card" id="result" hidden>
+    <h2>3. Resultado</h2>
+    <canvas id="resultWave" height="110"></canvas>
+    <div class="row">
+      <button id="playChrom">▶ Cromática</button>
+      <button id="dlMarked" class="primary">chromatic.wav (marcadores)</button>
+      <button id="dlPlain">WAV sin marcadores</button>
+      <button id="dlZip">ZIP de notas</button>
+      <button data-send="edit">Abrir en editor</button>
+      <button data-send="dwp">Convertir a DWP</button>
+    </div>
+    <div id="noteList" class="table"></div>
+  </div>
+</section>
+
+<section id="ext" class="tab">
+  <div class="card">
+    <h2>Extraer notas de una cromática</h2>
+    <div class="drop" id="extDrop">Arrastra un WAV o <label class="btn">elige archivo<input type="file" id="extFile" accept=".wav,audio/*" hidden></label></div>
+    <div id="extInfo" class="summary"></div>
+    <div class="grid">
+      <label>Regiones desde <select id="extMethod"><option value="markers">Marcadores del WAV</option><option value="silence">Silencios</option><option value="transients">Transitorios</option></select></label>
+      <label>Umbral silencio (dB) <input type="number" id="extDb" value="-45"></label>
+      <label>Silencio mínimo (ms) <input type="number" id="extMin" value="60" min="5"></label>
+      <label>Sensibilidad transitorios <input type="number" id="extSens" value="2.5" min="1.1" step="0.1"></label>
+      <label>Identificar notas <select id="extIdent"><option value="auto">Etiqueta, si no tono</option><option value="pitch">Detectar tono</option><option value="sequential">Consecutivas desde…</option></select></label>
+      <label>Primera nota <select id="extStart"></select></label>
+    </div>
+    <div class="row">
+      <button id="extRun" class="primary">Detectar regiones</button>
+      <button id="extEdit">Edición manual (editor)</button>
+      <button id="extZip">Descargar ZIP</button>
+      <button data-send="dwp-ext">Convertir a DWP</button>
+    </div>
+    <div id="extList" class="table"></div>
+  </div>
+</section>
+
+<section id="edit" class="tab">
+  <div class="card">
+    <div class="row">
+      <label class="btn">Abrir audio<input type="file" id="edFile" accept=".wav,audio/*" hidden></label>
+      <button id="undo">↶ Deshacer</button><button id="redo">↷ Rehacer</button>
+      <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button><button id="zoomSel">Zoom a selección</button><button id="zoomAll">Todo</button>
+    </div>
+    <canvas id="edWave" height="280" tabindex="0"></canvas>
+    <input type="range" id="edScroll" min="0" max="1000" value="0">
+    <div class="row">
+      <label>Inicio (s) <input type="number" id="selStart" step="0.001" min="0"></label>
+      <label>Fin (s) <input type="number" id="selEnd" step="0.001" min="0"></label>
+      <button id="edPlay">▶ Selección</button>
+      <label class="chk"><input type="checkbox" id="edLoop"> Bucle</label>
+    </div>
+    <div class="row">
+      <button data-op="addMarker">+ Marcador en inicio</button>
+      <button data-op="regionMarker">Selección → región</button>
+      <button data-op="cut">Cortar selección</button>
+      <button data-op="trim">Recortar a selección</button>
+      <button data-op="fadeIn">Fade In</button><button data-op="fadeOut">Fade Out</button>
+      <button data-op="normalize">Normalizar</button>
+      <button id="edSave">Exportar WAV</button>
+      <button data-send="ext-ed">Enviar al extractor</button>
+    </div>
+    <p class="hint">Arrastra para seleccionar · arrastra una bandera para moverla · doble clic selecciona la región · rueda = zoom · Ctrl+Z / Ctrl+Y</p>
+    <div id="edMarkers" class="table"></div>
+  </div>
+</section>
+
+<section id="dwp" class="tab">
+  <div class="card">
+    <h2>Instrumento DirectWave (.dwp)</h2>
+    <div class="row">
+      <label class="btn">Cargar cromática WAV<input type="file" id="dwpFile" accept=".wav" hidden></label>
+      <button data-send="dwp">Usar la generada</button>
+      <button data-send="dwp-ext">Usar la del extractor</button>
+    </div>
+    <div class="grid">
+      <label>Nombre <input id="dwpName" value="Chromatic" maxlength="31"></label>
+      <label>Velocidad mínima <input type="number" id="velLow" value="0" min="0" max="127"></label>
+      <label>Velocidad máxima <input type="number" id="velHigh" value="127" min="0" max="127"></label>
+      <label>Bucle <select id="loop"><option value="off">Sin bucle</option><option value="forward">Forward</option></select></label>
+      <label>Inicio bucle (%) <input type="number" id="loopStart" value="25" min="0" max="99"></label>
+      <label>Fin bucle (%) <input type="number" id="loopEnd" value="90" min="1" max="100"></label>
+      <label>Release (0–1) <input type="number" id="release" value="0.25" min="0" max="1" step="0.05"></label>
+      <label>Bits <select id="dwpBits"><option value="16">16</option><option value="24">24 (sin verificar)</option><option value="32">32 float</option></select></label>
+      <label>Formato <select id="mono"><option value="0">DWP + carpeta de WAV (recomendado)</option><option value="1">Monolítico PCM (experimental)</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="extend" checked> Extender la primera y última zona a todo el teclado</label>
+    <div class="row"><button id="dwpExport" class="primary">Crear y descargar ZIP</button><span id="dwpStatus"></span></div>
+    <p class="warn">La app comprueba la estructura binaria antes de descargar. Eso no sustituye la prueba en FL Studio: descomprime el ZIP completo, abre el .dwp en DirectWave y toca las notas. FL Studio llama C5 a la nota que aquí es C4.</p>
+    <div id="dwpList" class="table"></div>
+  </div>
+</section>
+
+<section id="proj" class="tab">
+  <div class="card">
+    <h2>Proyectos</h2>
+    <div class="row">
+      <input id="projName" placeholder="Nombre del proyecto" value="Mi cromática">
+      <button id="projSave" class="primary">Guardar en este equipo</button>
+      <button id="projExport">Exportar archivo .fnfcs</button>
+      <label class="btn">Importar .fnfcs<input type="file" id="projImport" accept=".fnfcs,.zip" hidden></label>
+      <button id="projNew">Nuevo</button>
+    </div>
+    <div id="projList" class="table"></div>
+  </div>
+</section>
+</main>
+
+<footer id="pianoDock">
+  <div class="row">
+    <button id="pianoToggle">🎹 Teclado virtual</button>
+    <span id="pianoInfo">Genera o carga una cromática.</span>
+    <span class="hint">Teclas: Z S X D C V G B H N J M · Q 2 W 3 E R 5 T 6 Y 7 U · ← → octava</span>
+  </div>
+  <div id="piano"></div>
+</footer>
+<div id="toast" role="status"></div>
+<script src="vendor/jszip.min.js"></script>
+<script type="module" src="js/ui/app.js"></script>
+</body>
+</html>
