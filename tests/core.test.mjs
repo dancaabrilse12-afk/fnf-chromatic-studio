@@ -47,12 +47,8 @@ for (const bits of [16,24,32]) { const b = decodeWav(encodeWav({ ...r, channels:
 assert.throws(() => generate(samples(4), {}));
 assert.throws(() => generate(samples(5), { range: 0 }));
 const zones = r.notes.map(x => ({ midi: x.midi, channels: x.channels, sampleRate: r.sampleRate }));
-for (const monolithic of [false,true]) for (const bits of [16,24,32]) {
-  const d = buildDwp('Test', zones, { monolithic, bits, loop: 'forward' });
-  const p = verifyDwp(d, zones, monolithic);
-  assert.equal(p.zones.length, 60); assert.equal(p.zones[0].low, 0); assert.equal(p.zones.at(-1).high, 127);
-  assert.equal(d.samples.length, monolithic ? 0 : 60);
-}
+const d = buildDwp('Test', zones), p = verifyDwp(d, zones);
+assert.equal(p.zones.length, 60); assert.ok(p.zones.every(z => z.low === z.root && z.high === z.root && z.loopMode === 2 && z.channels === 2 && z.sampleRate === 44100));
 assert.equal(midiName(toMidi(0,2)), 'C2');
 assert.equal(buildOrder('sequential',5,12).join(''), '012340123401');
-console.log(`OK: ${tests} combinaciones + afinación, WAV 16/24/32, DWP x6`);
+console.log(`OK: ${tests} combinaciones + afinación, WAV 16/24/32, DWP`);

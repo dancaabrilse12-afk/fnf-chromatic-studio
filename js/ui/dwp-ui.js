@@ -1,4 +1,4 @@
-import { $, el, guard, play, decodeFile, downloadZip, runTask } from './common.js';
+import { $, el, guard, play, decodeFile, download, runTask } from './common.js';
 import { state } from './state.js';
 import { midiName, flName } from '../core/music.js';
 import { regionsFromMarkers, identify, slice } from '../core/regions.js';
@@ -21,12 +21,12 @@ function render() {
   });
   $('#dwpList').replaceChildren(table);
 }
-export const dwpOptions = () => ({ monolithic: $('#mono').value === '1', bits: +$('#dwpBits').value, velLow: +$('#velLow').value, velHigh: +$('#velHigh').value,
+export const dwpOptions = () => ({ velLow: +$('#velLow').value, velHigh: +$('#velHigh').value,
   loop: $('#loop').value, loopStart: +$('#loopStart').value, loopEnd: +$('#loopEnd').value, release: +$('#release').value, extendEdges: $('#extend').checked });
 export function writeDwpOptions(o, name) {
   if (name) $('#dwpName').value = name;
   if (!o) return;
-  $('#mono').value = o.monolithic ? '1' : '0'; $('#dwpBits').value = o.bits; $('#extend').checked = o.extendEdges;
+  $('#extend').checked = o.extendEdges;
   for (const k of ['velLow','velHigh','loop','loopStart','loopEnd','release']) if (o[k] != null) $('#'+k).value = o[k];
 }
 export function initDwp() {
@@ -43,7 +43,7 @@ export function initDwp() {
     let r;
     try { r = await runTask('dwp', { name, zones: state.dwpZones, opts: dwpOptions() }); }
     catch (e) { $('#dwpStatus').textContent = 'No creado'; throw e; }
-    await downloadZip([{ path: `${r.name}.dwp`, data: r.dwp }, ...r.samples], `${r.name}_DirectWave.zip`);
+    download(r.dwp, `${r.name}.dwp`);
     $('#dwpStatus').textContent = `Estructura verificada (${state.dwpZones.length} zonas). Falta probarlo en DirectWave.`;
   });
 }

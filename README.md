@@ -16,7 +16,7 @@
 2. Nota inicial, octava y Range (= número exacto de notas)
 3. Generar → `chromatic.wav`, ZIP de notas o DWP
 4. Slicex: arrastrar `chromatic.wav` al plugin
-5. DirectWave: descomprimir el ZIP entero y abrir el `.dwp` (no separar la carpeta de WAV)
+5. DirectWave: abrir el `.dwp` (un solo archivo, con el audio dentro)
 
 ## Método de generación
 - Sequential: muestras en orden, en ciclo
@@ -35,7 +35,7 @@
 | Flujo completo sin red en Chromium | Probado |
 | **Carga en Slicex** | **No probada** (requiere FL Studio) |
 | **Carga en DirectWave** | **No probada** (requiere FL Studio); solo estructura verificada |
-| DWP monolítico PCM y 24 bit | Experimental |
+| DWP v37 idéntico en estructura a uno guardado por DirectWave | Probado byte a byte |
 
 ## Límites
 - Notas muy por encima del tono original (≈8 veces o más) quedan muy débiles; la app avisa

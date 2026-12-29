@@ -35,7 +35,6 @@ function wav(f0) { const sr = 44100, n = sr*0.4|0, b = Buffer.alloc(44 + n*2);
     await page.click('[data-op=trim]').catch(()=>{}); await page.click('#undo'); await dl('#edSave');
     await page.screenshot({ path: path.join(out, 'editor.png') });
     await page.click('[data-tab=gen]'); await page.click('#result [data-send=dwp]'); await dl('#dwpExport');
-    await page.selectOption('#mono', '1'); await dl('#dwpExport');
     await page.click('[data-tab=proj]'); await page.click('#projSave'); await page.waitForSelector('#projList tr:nth-child(2)');
     const proj = await dl('#projExport');
     await page.reload(); await page.click('[data-tab=proj]'); await page.click('#projList >> text=Abrir'); await page.waitForTimeout(1500);
