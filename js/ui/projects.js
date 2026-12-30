@@ -26,7 +26,7 @@ function snapshot() {
 function apply(p) {
   if (p.version !== 1) throw new Error('Versión de proyecto no compatible.');
   state.count = p.count; state.slots = Array.from({ length: 7 }, (_, i) => p.slots[i] || null); state.seed = p.options.seed;
-  $('#projName').value = p.name; writeOptions(p.options); renderSlots();
+  $('#projName').value = p.name; writeOptions({ voice: 'normal', ...p.options }); renderSlots();
   restoreResult(p.result?.notes, p.result?.sampleRate, p.result?.gap, p.result?.bits);
   if (p.editor) openInEditor(p.editor); else state.editor = null;
   writeDwpOptions(p.dwp?.options, p.dwp?.name); setDwpZones(p.dwp?.zones || []);

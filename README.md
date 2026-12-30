@@ -26,6 +26,10 @@
 - Fixed Note Length = 0 conserva la duración de la muestra; Gap = silencio entre notas
 - Notación: C4 = do central (FL Studio lo llama C5)
 
+## Voz UTAU
+- En el generador, "Voz" → "Estilo UTAU": alarga la vocal a la duración fija, añade subida inicial, vibrato y control "gender"
+- Imita el efecto de afinación de UTAU; no es el programa UTAU ni usa sus voicebanks
+
 ## Estado de validación
 | Qué | Estado |
 |---|---|

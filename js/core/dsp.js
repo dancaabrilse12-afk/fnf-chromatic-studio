@@ -110,26 +110,50 @@ export function pitchMarks(x, sr, track) {
 }
 
 // TD-PSOLA con tono plano (equivalente a "Replace pitch tier" + overlap-add de Praat)
-export function psola(x, sr, marks, targetHz) {
-  const out = new Float32Array(x.length);
-  if (!marks.length) return x.slice();
-  const Tt = sr / targetHz;
-  let t = marks[0].pos, j = 0;
-  while (t < x.length) {
-    while (j + 1 < marks.length && Math.abs(marks[j+1].pos - t) <= Math.abs(marks[j].pos - t)) j++;
+// Estilo UTAU: estira la vocal hasta outLen (repitiendo su zona estable), aplica subida inicial,
+// vibrato tardío y cambio de formantes ("gender")
+export function utauPlan(x, sr, marks, outLen, o) {
+  const voiced = marks.filter(m => m.voiced);
+  const first = voiced[0]?.pos ?? 0, last = voiced.at(-1)?.pos ?? x.length - 1, span = last - first;
+  const a = first + span * 0.25, b = first + span * 0.75;            // zona estable
+  const head = a, tail = x.length - b, body = Math.max(0, outLen - head - tail), loop = Math.max(1, b - a);
+  const srcAt = t => {
+    if (t < head) return t;
+    if (t >= outLen - tail && body > 0) return x.length - (outLen - t);
+    const p = (t - head) % (2*loop);                                  // ida y vuelta, sin saltos
+    return a + (p <= loop ? p : 2*loop - p);
+  };
+  const cents = sec => {
+    const scoop = -o.scoop * Math.exp(-sec / 0.045) + o.scoop * 0.12 * Math.exp(-(((sec - 0.11) / 0.04) ** 2));
+    const depth = o.vibrato * Math.max(0, Math.min(1, (sec - 0.3) / 0.25));
+    return scoop + depth * Math.sin(2 * Math.PI * o.vibRate * (sec - 0.3));
+  };
+  return { outLen, srcAt, cents, formant: 2 ** (o.gender / 100 * 0.35) };
+}
+
+export function psola(x, sr, marks, targetHz, plan) {
+  const outLen = plan?.outLen ?? x.length, g = plan?.formant ?? 1;
+  const out = new Float32Array(outLen);
+  if (!marks.length) { out.set(x.subarray(0, outLen)); return out; }
+  const read = p => { const i = Math.floor(p), f = p - i; return i >= 0 && i + 1 < x.length ? x[i] * (1-f) + x[i+1] * f : 0; };
+  let t = plan ? 0 : marks[0].pos, j = 0;
+  while (t < outLen) {
+    const src = plan ? plan.srcAt(t) : t;
+    while (j + 1 < marks.length && Math.abs(marks[j+1].pos - src) <= Math.abs(marks[j].pos - src)) j++;
+    while (j > 0 && Math.abs(marks[j-1].pos - src) < Math.abs(marks[j].pos - src)) j--;
     const m = marks[j], c = Math.floor(t), fr = t - c; // colocación con precisión de submuestra
     if (m.voiced) {
-      const L = m.T;
+      const L = Math.max(2, Math.round(m.T / g));
       for (let k = -L; k < L; k++) {
-        const s = m.pos + k, d = c + k;
-        if (s >= 1 && s < x.length && d >= 0 && d < x.length) out[d] += (x[s] * (1-fr) + x[s-1] * fr) * (0.5 + 0.5*Math.cos(Math.PI*(k-fr)/L));
+        const d = c + k;
+        if (d >= 0 && d < outLen) out[d] += read(m.pos + (k - fr) * g) * (0.5 + 0.5*Math.cos(Math.PI*(k-fr)/L));
       }
-      t += Tt;
+      t += sr / (targetHz * 2 ** ((plan ? plan.cents(t / sr) : 0) / 1200));
     } else {
-      const L = m.T;
+      const L = m.T, at = Math.round(src);
       for (let k = -L; k < L; k++) {
-        const s = c + k; // el tramo sordo se copia en su sitio
-        if (s >= 0 && s < x.length) out[s] += x[s] * (0.5 + 0.5*Math.cos(Math.PI*k/L));
+        const s = at + k, d = c + k; // el tramo sordo se copia sin cambiar el tono
+        if (s >= 0 && s < x.length && d >= 0 && d < outLen) out[d] += x[s] * (0.5 + 0.5*Math.cos(Math.PI*k/L));
       }
       t += L;
     }

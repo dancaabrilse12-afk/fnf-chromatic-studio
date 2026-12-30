@@ -5,8 +5,8 @@ import { encodeWav } from '../core/wav.js';
 import { assemble } from '../core/generator.js';
 
 const DEFAULT_NAMES = ['A','E','I','O','U','Sample 6','Sample 7'];
-const NUM = ['noteIndex','octave','range','gap','fixedLength','fadeIn','fadeOut','sampleRate','channels','bits'];
-const STR = ['order','algorithm'], BOOL = ['pitched','normalize','dump'];
+const NUM = ['noteIndex','octave','range','gap','fixedLength','fadeIn','fadeOut','vibrato','vibRate','scoop','gender','sampleRate','channels','bits'];
+const STR = ['voice','order','algorithm'], BOOL = ['pitched','normalize','dump'];
 
 export function readOptions() {
   const o = {};
@@ -14,9 +14,20 @@ export function readOptions() {
   o.seed = state.seed;
   return o;
 }
+const PRESETS = {
+  utau: { algorithm: 'psola', pitched: true, normalize: true, fixedLength: 1, fadeIn: 8, fadeOut: 40, vibrato: 25, vibRate: 5.5, scoop: 120, gender: 10 },
+  normal: { normalize: false, fixedLength: 0, fadeIn: 0, fadeOut: 0, gender: 0 },
+};
+function applyVoice() {
+  const voice = $('#voice').value;
+  writeOptions(PRESETS[voice]);
+  $('#utauBox').hidden = voice !== 'utau';
+  $('#loopEnd').value = voice === 'utau' ? 90 : 100; // que el bucle del DWP no incluya el fundido final
+}
 export function writeOptions(o = {}) {
   [...NUM, ...STR].forEach(k => { if (o[k] != null) $('#'+k).value = o[k]; });
   BOOL.forEach(k => { if (o[k] != null) $('#'+k).checked = o[k]; });
+  $('#utauBox').hidden = $('#voice').value !== 'utau';
   updateSummary();
 }
 function updateSummary() {
@@ -97,6 +108,7 @@ export function initGenerator() {
   NOTES.forEach((n, i) => $('#noteIndex').append(new Option(n, i)));
   for (let o = 0; o <= 8; o++) $('#octave').append(new Option(o, o));
   $('#octave').value = 2;
+  $('#voice').onchange = applyVoice;
   $('#count').onchange = e => { state.count = +e.target.value; renderSlots(); };
   $('#multi').onchange = guard(async e => { await load([...e.target.files]); e.target.value = ''; });
   dropZone($('#slots'), guard(files => load(files)));

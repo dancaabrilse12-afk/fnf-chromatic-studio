@@ -1,5 +1,5 @@
 import { midiName, midiHz, validateRange, toMidi } from './music.js';
-import { resample, toMono, withChannels, pitchTrack, pitchMarks, psola, medianF0, normalize, fade, fixLength } from './dsp.js';
+import { resample, toMono, withChannels, pitchTrack, pitchMarks, psola, medianF0, utauPlan, normalize, fade, fixLength } from './dsp.js';
 
 export function buildOrder(mode, count, range, rnd = Math.random) {
   const idx = [...Array(count).keys()];
@@ -11,7 +11,7 @@ export function buildOrder(mode, count, range, rnd = Math.random) {
 export function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 export const DEFAULTS = { noteIndex: 0, octave: 2, range: 36, order: 'sequential', pitched: true, algorithm: 'psola',
-  normalize: false, fadeIn: 0, fadeOut: 0, gap: 0.3, fixedLength: 0, sampleRate: 48000, channels: 1, bits: 16, dump: false };
+  normalize: false, voice: 'normal', vibrato: 25, vibRate: 5.5, scoop: 120, gender: 0, fadeIn: 0, fadeOut: 0, gap: 0.3, fixedLength: 0, sampleRate: 48000, channels: 1, bits: 16, dump: false };
 
 // samples: [{name, sampleRate, channels:[Float32Array]}]
 export function generate(samples, options, onProgress = () => {}) {
@@ -35,7 +35,11 @@ export function generate(samples, options, onProgress = () => {}) {
   const notes = order.map((src, i) => {
     const midi = start + i, p = prepared[src];
     let chs = p.channels;
-    if (o.pitched && p.f0) chs = o.algorithm === 'resample'
+    const utau = o.voice === 'utau' && o.pitched && p.f0;
+    if (utau) {
+      const len = o.fixedLength > 0 ? Math.round(o.fixedLength * o.sampleRate) : chs[0].length;
+      chs = chs.map(c => psola(c, o.sampleRate, p.marks, midiHz(midi), utauPlan(c, o.sampleRate, p.marks, len, o)));
+    } else if (o.pitched && p.f0) chs = o.algorithm === 'resample'
       ? chs.map(c => resample(c, midiHz(midi) / p.f0))
       : chs.map(c => psola(c, o.sampleRate, p.marks, midiHz(midi)));
     if (o.pitched && p.f0 && rms(chs[0]) < rms(p.channels[0]) * 0.2) quiet.push(midiName(midi));
