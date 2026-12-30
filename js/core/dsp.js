@@ -112,16 +112,15 @@ export function pitchMarks(x, sr, track) {
 // TD-PSOLA con tono plano (equivalente a "Replace pitch tier" + overlap-add de Praat)
 // Estilo UTAU: estira la vocal hasta outLen (repitiendo su zona estable), aplica subida inicial,
 // vibrato tardío y cambio de formantes ("gender")
-export function utauPlan(x, sr, marks, outLen, o) {
+export function utauPlan(x, sr, marks, outLen, o, region) {
   const voiced = marks.filter(m => m.voiced);
   const first = voiced[0]?.pos ?? 0, last = voiced.at(-1)?.pos ?? x.length - 1, span = last - first;
-  const a = first + span * 0.25, b = first + span * 0.75;            // zona estable
-  const head = a, tail = x.length - b, body = Math.max(0, outLen - head - tail), loop = Math.max(1, b - a);
+  const a = region?.a ?? first + span * 0.3, b = region?.b ?? first + span * 0.6;   // tramo sostenido
+  const head = a, tail = x.length - b, body = Math.max(0, outLen - head - tail);
   const srcAt = t => {
-    if (t < head) return t;
-    if (t >= outLen - tail && body > 0) return x.length - (outLen - t);
-    const p = (t - head) % (2*loop);                                  // ida y vuelta, sin saltos
-    return a + (p <= loop ? p : 2*loop - p);
+    if (t < head) return t;                                        // ataque original
+    if (t >= outLen - tail) return x.length - (outLen - t);        // final original
+    return a + (t - head) / body * (b - a);                        // avanza una sola vez, sin repetir
   };
   const cents = sec => {
     const scoop = -o.scoop * Math.exp(-sec / 0.045) + o.scoop * 0.12 * Math.exp(-(((sec - 0.11) / 0.04) ** 2));

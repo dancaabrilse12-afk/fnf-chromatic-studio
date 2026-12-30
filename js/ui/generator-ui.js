@@ -15,14 +15,14 @@ export function readOptions() {
   return o;
 }
 const PRESETS = {
-  utau: { engine: 'world', algorithm: 'psola', pitched: true, normalize: true, fixedLength: 1, fadeIn: 8, fadeOut: 40, vibrato: 25, vibRate: 5.5, scoop: 120, gender: 10 },
+  utau: { engine: 'world', algorithm: 'psola', pitched: true, normalize: true, fixedLength: 1, fadeIn: 5, fadeOut: 35, vibrato: 0, vibRate: 5.5, scoop: 35, gender: 0 },
   normal: { normalize: false, fixedLength: 0, fadeIn: 0, fadeOut: 0, gender: 0 },
 };
 function applyVoice() {
   const voice = $('#voice').value;
   writeOptions(PRESETS[voice]);
   $('#utauBox').hidden = voice !== 'utau';
-  $('#loopEnd').value = voice === 'utau' ? 90 : 100; // que el bucle del DWP no incluya el fundido final
+  $('#loopEnd').value = voice === 'utau' ? 85 : 100; // que el bucle del DWP no incluya el fundido final
 }
 export function writeOptions(o = {}) {
   [...NUM, ...STR].forEach(k => { if (o[k] != null) $('#'+k).value = o[k]; });

@@ -27,6 +27,24 @@ export const safeName = s => (s || '').replace(/[^\x20-\x7E]|[\\/:*?"<>|]/g, '')
 
 const RATE = 44100;
 
+// Ajusta el inicio del bucle para que coincida en fase con el final y mezcla ambos: sin clic ni golpeteo
+function seamless(chs, start, end) {
+  const n = Math.min(Math.round(RATE * 0.04), start, Math.floor((end - start) / 2));
+  if (n < 64) return { chs, start };
+  const x = chs[0], reach = Math.min(Math.round(RATE * 0.016), end - start - 2*n);
+  let best = start, score = -Infinity;
+  for (let s = start; s <= start + Math.max(0, reach); s++) {
+    let xy = 0, yy = 1e-12;
+    for (let k = 1; k <= 512 && k <= s && k <= end; k++) { xy += x[end-k] * x[s-k]; yy += x[s-k] * x[s-k]; }
+    if (xy / Math.sqrt(yy) > score) { score = xy / Math.sqrt(yy); best = s; }
+  }
+  return { start: best, chs: chs.map(c => {
+    const y = c.slice();
+    for (let k = 0; k < n; k++) { const w = (k + 1) / n; y[end-n+k] = c[end-n+k] * (1-w) + c[best-n+k] * w; }
+    return y;
+  }) };
+}
+
 /** zones: [{midi, channels, sampleRate}]. Siempre monolítico: PCM 16 bit estéreo 44,1 kHz dentro del .dwp */
 export function buildDwp(rawName, zones, opt = {}, onProgress = () => {}) {
   const { velLow = 0, velHigh = 127, loop = 'forward', loopStart = 51, loopEnd = 100, extendEdges = false, release = 0.18 } = opt;
@@ -39,10 +57,17 @@ export function buildDwp(rawName, zones, opt = {}, onProgress = () => {}) {
   const template = parseChunks(hex(T.ZONE));
   const containers = sorted.map((z, i) => {
     const src = [z.channels[0], z.channels[1] || z.channels[0]];
-    const left = resample(src[0], z.sampleRate / RATE);
-    const right = src[1] === src[0] ? left : resample(src[1], z.sampleRate / RATE); // mono: una sola vez
+    let left = resample(src[0], z.sampleRate / RATE);
+    let right = src[1] === src[0] ? left : resample(src[1], z.sampleRate / RATE); // mono: una sola vez
     onProgress(i + 1, sorted.length);
-    const frames = left.length, sample = `${name}_${flName(z.midi)}_${Math.max(1, velHigh)}`;
+    const frames = left.length, looped = loop !== 'off';
+    let ls = looped ? Math.floor(frames*loopStart/100) : 0;
+    const le = looped ? Math.min(frames-1, Math.floor(frames*loopEnd/100)) : 0;
+    if (looped) {
+      const mono = right === left, r = seamless(mono ? [left] : [left, right], ls, le);
+      ls = r.start; left = r.chs[0]; right = mono ? left : r.chs[1];
+    }
+    const sample = `${name}_${flName(z.midi)}_${Math.max(1, velHigh)}`;
     const out = template.map(c => {
       let p = c.payload;
       if (c.tag === 0x1F4) {
@@ -53,10 +78,10 @@ export function buildDwp(rawName, zones, opt = {}, onProgress = () => {}) {
       } else if (c.tag === 0x1F5) p = enc.encode(sample);
       else if (c.tag === 0x1F6) p = enc.encode(`${base}\\${sample}.wav`);
       else if (c.tag === 0x1F7) {
-        p = p.slice(); const v = view(p), looped = loop !== 'off';
+        p = p.slice(); const v = view(p);
         v.setUint32(0, frames, true); v.setUint32(20, looped ? 2 : 0, true);
-        v.setUint32(24, looped ? Math.floor(frames*loopStart/100) : 0, true);
-        v.setUint32(28, looped ? Math.min(frames-1, Math.floor(frames*loopEnd/100)) : 0, true);
+        v.setUint32(24, ls, true);
+        v.setUint32(28, le, true);
       } else if (c.tag === 0x1FD) { p = p.slice(); view(p).setFloat32(12, Math.max(0, Math.min(1, release)), true); }
       else if (c.tag === 0x205) { // planar, con 256 frames de silencio delante y detrás
         const plane = (frames+512)*2; p = new Uint8Array(plane*2);

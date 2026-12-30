@@ -10,8 +10,18 @@ export function buildOrder(mode, count, range, rnd = Math.random) {
 
 export function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
+function trimEdges(chs, sr) {
+  const x = toMono(chs); let pk = 0;
+  for (const v of x) pk = Math.max(pk, Math.abs(v));
+  const th = pk * 0.02, pad = Math.round(sr * 0.008);
+  let a = 0, b = x.length - 1;
+  while (a < b && Math.abs(x[a]) < th) a++;
+  while (b > a && Math.abs(x[b]) < th) b--;
+  return chs.map(c => c.slice(Math.max(0, a - pad), Math.min(c.length, b + pad + 1)));
+}
+
 export const DEFAULTS = { noteIndex: 0, octave: 2, range: 36, order: 'sequential', pitched: true, algorithm: 'psola',
-  normalize: false, voice: 'normal', engine: 'world', vibrato: 25, vibRate: 5.5, scoop: 120, gender: 0, fadeIn: 0, fadeOut: 0, gap: 0.3, fixedLength: 0, sampleRate: 48000, channels: 1, bits: 16, dump: false };
+  normalize: false, voice: 'normal', engine: 'world', vibrato: 0, vibRate: 5.5, scoop: 35, gender: 0, fadeIn: 0, fadeOut: 0, gap: 0.3, fixedLength: 0, sampleRate: 48000, channels: 1, bits: 16, dump: false };
 
 // samples: [{name, sampleRate, channels:[Float32Array]}]
 export function generate(samples, options, onProgress = () => {}) {
@@ -24,7 +34,8 @@ export function generate(samples, options, onProgress = () => {}) {
   const warnings = [];
   const prepared = samples.map((s, i) => {
     onProgress(0, o.range, `Analizando ${s.name}`);
-    const channels = withChannels(s.channels, o.channels).map(c => resample(c, s.sampleRate / o.sampleRate));
+    let channels = withChannels(s.channels, o.channels).map(c => resample(c, s.sampleRate / o.sampleRate));
+    if (o.voice === 'utau' && o.pitched) channels = trimEdges(channels, o.sampleRate);
     if (!o.pitched) return { channels };
     const mono = toMono(channels), track = pitchTrack(mono, o.sampleRate), f0 = medianF0(track);
     if (!f0) warnings.push(`"${s.name}": no se detectó tono; sus notas quedan sin afinar.`);
@@ -42,7 +53,7 @@ export function generate(samples, options, onProgress = () => {}) {
     if (utau) {
       const len = o.fixedLength > 0 ? Math.round(o.fixedLength * o.sampleRate) : chs[0].length;
       chs = chs.map((c, k) => {
-        const plan = utauPlan(c, o.sampleRate, p.marks, len, o);
+        const plan = utauPlan(c, o.sampleRate, p.marks, len, o, p.analysis?.[0].region);
         return p.analysis ? o.world.render(p.analysis[k], midiHz(midi), plan) : psola(c, o.sampleRate, p.marks, midiHz(midi), plan);
       });
     } else if (o.pitched && p.f0) chs = o.algorithm === 'resample'
@@ -59,8 +70,27 @@ export function generate(samples, options, onProgress = () => {}) {
     onProgress(i + 1, o.range, midiName(midi));
     return { midi, name: midiName(midi), source: src, sourceName: samples[src].name, channels: chs.map(c => c === p.channels[0] ? c.slice() : c) };
   });
+  if (o.voice === 'utau' && o.pitched) level(notes);
   if (quiet.length) warnings.push(`Notas con volumen muy bajo (${quiet.join(', ')}): quedan muy lejos del tono de la muestra. Usa muestras más agudas, Peak Normalize o Remuestreo.`);
   return { ...assemble(notes, o.sampleRate, o.gap), notes, warnings, bits: o.bits };
+}
+
+// Iguala el volumen percibido (RMS) de todas las notas sin recortar ninguna
+function level(notes) {
+  const stats = notes.map(n => {
+    let pk = 0, s = 0;
+    for (const c of n.channels) for (const v of c) { pk = Math.max(pk, Math.abs(v)); s += v*v; }
+    return { pk, rms: Math.sqrt(s / (n.channels.length * n.channels[0].length)) };
+  });
+  const usable = stats.filter(s => s.rms > 1e-4);
+  if (!usable.length) return;
+  const target = Math.min(...usable.map(s => s.rms * 0.95 / s.pk).sort((a,b) => a-b).slice(Math.floor(usable.length * 0.2)));
+  notes.forEach((n, i) => {
+    const s = stats[i];
+    if (s.rms <= 1e-4) return;
+    const g = Math.min(target / s.rms, 0.98 / s.pk);
+    n.channels = n.channels.map(c => c.map(v => v * g));
+  });
 }
 
 export function assemble(notes, sampleRate, gap) {
