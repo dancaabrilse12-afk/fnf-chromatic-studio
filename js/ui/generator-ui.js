@@ -6,7 +6,7 @@ import { assemble } from '../core/generator.js';
 
 const DEFAULT_NAMES = ['A','E','I','O','U','Sample 6','Sample 7'];
 const NUM = ['noteIndex','octave','range','gap','fixedLength','fadeIn','fadeOut','vibrato','vibRate','scoop','gender','sampleRate','channels','bits'];
-const STR = ['voice','order','algorithm'], BOOL = ['pitched','normalize','dump'];
+const STR = ['voice','engine','order','algorithm'], BOOL = ['pitched','normalize','dump'];
 
 export function readOptions() {
   const o = {};
@@ -15,7 +15,7 @@ export function readOptions() {
   return o;
 }
 const PRESETS = {
-  utau: { algorithm: 'psola', pitched: true, normalize: true, fixedLength: 1, fadeIn: 8, fadeOut: 40, vibrato: 25, vibRate: 5.5, scoop: 120, gender: 10 },
+  utau: { engine: 'world', algorithm: 'psola', pitched: true, normalize: true, fixedLength: 1, fadeIn: 8, fadeOut: 40, vibrato: 25, vibRate: 5.5, scoop: 120, gender: 10 },
   normal: { normalize: false, fixedLength: 0, fadeIn: 0, fadeOut: 0, gender: 0 },
 };
 function applyVoice() {

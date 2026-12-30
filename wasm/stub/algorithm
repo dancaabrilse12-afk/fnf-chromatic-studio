@@ -1,0 +1,6 @@
+#pragma once
+namespace std {
+template <class T> const T& max(const T& a, const T& b) { return a < b ? b : a; }
+template <class T> const T& min(const T& a, const T& b) { return b < a ? b : a; }
+template <class T> void sort(T* a, T* e) { for (T* i = a + 1; i < e; ++i) { T v = *i; T* j = i; while (j > a && v < j[-1]) { *j = j[-1]; --j; } *j = v; } }
+}

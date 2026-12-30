@@ -28,6 +28,7 @@
 
 ## Voz UTAU
 - En el generador, "Voz" → "Estilo UTAU": alarga la vocal a la duración fija, añade subida inicial, vibrato y control "gender"
+- Motor WORLD (vocoder de M. Morise, licencia BSD, en `vendor/world.wasm`; se recompila con `wasm/build.sh`) o PSOLA
 - Imita el efecto de afinación de UTAU; no es el programa UTAU ni usa sus voicebanks
 
 ## Estado de validación

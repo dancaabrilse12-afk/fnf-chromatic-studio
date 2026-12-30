@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { loadWorld } from '../js/core/world.js';
 import assert from 'node:assert/strict';
 import { generate, buildOrder } from '../js/core/generator.js';
 import { encodeWav, decodeWav } from '../js/core/wav.js';
@@ -49,8 +51,11 @@ assert.throws(() => generate(samples(5), { range: 0 }));
 const zones = r.notes.map(x => ({ midi: x.midi, channels: x.channels, sampleRate: r.sampleRate }));
 const d = buildDwp('Test', zones), p = verifyDwp(d, zones);
 assert.equal(p.zones.length, 60); assert.ok(p.zones.every(z => z.low === z.root && z.high === z.root && z.loopMode === 2 && z.channels === 2 && z.sampleRate === 44100));
+const world = await loadWorld(readFileSync(new URL('../vendor/world.wasm', import.meta.url)));
+for (const engine of ['psola', 'world']) {
+const t0 = Date.now();
 // Voz UTAU: estira muestras cortas a la duración pedida, sin huecos y afinada
-const u = generate(samples(5), { voice: 'utau', range: 24, octave: 3, fixedLength: 1.5, vibrato: 25, scoop: 120, gender: 20, gap: 0 });
+const u = generate(samples(5), { voice: 'utau', engine, world, range: 24, octave: 3, fixedLength: 1.5, vibrato: 25, scoop: 120, gender: 20, gap: 0 });
 for (const x of u.notes) {
   const c = x.channels[0];
   assert.equal(c.length, Math.round(1.5 * u.sampleRate));
@@ -58,6 +63,8 @@ for (const x of u.notes) {
   const f = medianF0(pitchTrack(c.subarray(c.length*.25|0, c.length*.7|0), u.sampleRate, { fmin: 40, fmax: 2400 }));
   const cents = 1200*Math.log2(f / midiHz(x.midi));
   assert.ok(Math.abs(cents - 1200*Math.round(cents/1200)) < 30, `${x.name}: ${cents}`);
+}
+console.log(`UTAU ${engine}: 24 notas de 1.5 s en ${Date.now() - t0} ms`);
 }
 assert.equal(midiName(toMidi(0,2)), 'C2');
 assert.equal(buildOrder('sequential',5,12).join(''), '012340123401');
