@@ -6,6 +6,7 @@ import { initEditor, openInEditor, redrawEditor } from './editor-ui.js';
 import { initDwp, setDwpZones, zonesFromAudio } from './dwp-ui.js';
 import { initPiano } from './piano.js';
 import { initProjects } from './projects.js';
+import { initVoice } from './voice-ui.js';
 
 export function show(tab) {
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === tab));
@@ -13,7 +14,7 @@ export function show(tab) {
   dispatchEvent(new Event('resize')); // los lienzos se redibujan al hacerse visibles
   if (tab === 'edit') redrawEditor();
 }
-initPiano(); initGenerator(); initExtractor(); initEditor(); initDwp(); initProjects();
+initPiano(); initGenerator(); initExtractor(); initEditor(); initDwp(); initProjects(); initVoice();
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
 $('#stopAll').onclick = stopAll;
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => e.preventDefault());

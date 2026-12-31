@@ -1,0 +1,2 @@
+Las muestras a, e, i, o, u se generaron con Kokoro-82M (Apache License 2.0, hexgrad/Kokoro-82M)
+mezclando varias voces del modelo. No contienen audio de Miku, Teto ni GUMI.

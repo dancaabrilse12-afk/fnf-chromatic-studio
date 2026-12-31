@@ -61,3 +61,6 @@
 3. `ssh -i tu_llave.key ubuntu@IP`
 4. `sudo apt-get update && sudo apt-get install -y unzip && unzip -o FNF-Chromatic-Studio.zip`
 5. `sudo bash fnf-chromatic-studio/instalar-oracle.sh`
+
+## Pestaña Voz
+Canta `vocal:nota` (ej. `a:F4 e:G4`) con aire, intensidad, tensión, vibrato, transiciones y curva de tono. Muestras en `voz/` (Kokoro, Apache 2.0).

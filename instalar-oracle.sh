@@ -12,7 +12,7 @@ IP="$(curl -4 -fsS https://api.ipify.org)"
 HOST="${1:-${IP//./-}.sslip.io}"
 
 rm -rf "$WEB"; mkdir -p "$WEB"
-cp -r "$SRC"/{index.html,manifest.webmanifest,sw.js,css,js,vendor,icons} "$WEB"/
+cp -r "$SRC"/{index.html,manifest.webmanifest,sw.js,css,js,vendor,icons,voz} "$WEB"/
 chmod -R a+rX "$WEB"
 
 cat > /etc/nginx/sites-available/fnfcs <<CONF

@@ -83,5 +83,5 @@ export async function loadWorld(bytes) {
     }
     return synth(a, pos, f0, plan.formant, plan.outLen);
   }
-  return { analyze, render };
+  return { analyze, render, synth };
 }

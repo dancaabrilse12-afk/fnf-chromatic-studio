@@ -13,7 +13,7 @@
 <header>
   <h1>FNF <span>Chromatic Studio</span></h1>
   <nav id="tabs">
-    <button data-tab="gen" class="on">Chromatic Generator</button>
+    <button data-tab="gen" class="on">Chromatic Generator</button><button data-tab="voz">Voz</button>
     <button data-tab="ext">Chromatic Extractor</button>
     <button data-tab="edit">Waveform Editor</button>
     <button data-tab="dwp">DirectWave Converter</button>
@@ -89,6 +89,34 @@
 </div>
 </section>
 
+<section id="voz" class="tab daw">
+  <div class="card">
+    <h2>Voz femenina · cantar</h2>
+    <div class="grid">
+      <label>Interpretación <select id="vPreset"><option value="natural">Natural</option><option value="suave">Suave</option><option value="emotiva">Emotiva</option><option value="susurro">Susurro</option></select></label>
+      <label>Segundos por nota <input type="number" id="vDur" value="0.8" min="0.2" max="10" step="0.1"></label>
+    </div>
+    <label>Letra y notas (vocal:nota, "-" = silencio)<textarea id="vNotes" rows="3">a:F4 e:G4 i:A4 o:G4 u:F4 - a:A4 a:C5:2</textarea></label>
+    <div class="grid">
+      <label>Respiración / aire: <output id="o_breath"></output><input type="range" id="v_breath" min="0" max="1" step="0.01"></label>
+      <label>Intensidad: <output id="o_intensity"></output><input type="range" id="v_intensity" min="0" max="1" step="0.01"></label>
+      <label>Tensión vocal: <output id="o_tension"></output><input type="range" id="v_tension" min="-1" max="1" step="0.05"></label>
+      <label>Vibrato (cents): <output id="o_vibDepth"></output><input type="range" id="v_vibDepth" min="0" max="150" step="1"></label>
+      <label>Velocidad vibrato (Hz): <output id="o_vibRate"></output><input type="range" id="v_vibRate" min="3" max="8" step="0.1"></label>
+      <label>Inicio del vibrato (s): <output id="o_vibDelay"></output><input type="range" id="v_vibDelay" min="0" max="1.5" step="0.05"></label>
+      <label>Transición entre notas (ms): <output id="o_portamento"></output><input type="range" id="v_portamento" min="20" max="300" step="5"></label>
+      </div>
+    <div class="deck">Curva de tono (dibuja con el dedo, ±200 cents)</div>
+    <canvas id="vCurve"></canvas>
+    <div class="row">
+      <button id="vCurveClear">Borrar curva</button>
+      <button id="vPlay" class="primary">▶ Cantar</button>
+      <button id="vSave">Descargar WAV</button>
+      <button id="vToSamples">Usar en la cromática</button>
+      <span id="vStatus"></span>
+    </div>
+  </div>
+</section>
 <section id="ext" class="tab daw">
   <div class="card">
     <h2>Slicer · extraer notas</h2>

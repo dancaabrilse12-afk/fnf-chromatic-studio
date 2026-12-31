@@ -81,3 +81,4 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#14151a;border-top:1px 
   #piano{height:92px}.key.w{height:86px}.key.b{height:54px}
   body{padding-bottom:165px}
 }
+#vCurve{display:block;width:100%;height:120px;touch-action:none}#vNotes{width:100%;background:#2d343a;color:#e8eef2;border:1px solid #1d2226;border-radius:4px;padding:8px;font:inherit}.daw .grid output{font-weight:700;margin-left:4px}
