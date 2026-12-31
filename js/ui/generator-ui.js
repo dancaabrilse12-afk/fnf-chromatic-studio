@@ -27,11 +27,13 @@ function applyVoice() {
 export function writeOptions(o = {}) {
   [...NUM, ...STR].forEach(k => { if (o[k] != null) $('#'+k).value = o[k]; });
   BOOL.forEach(k => { if (o[k] != null) $('#'+k).checked = o[k]; });
+  $('#randomize').checked = $('#order').value === 'random';
   $('#utauBox').hidden = $('#voice').value !== 'utau';
   updateSummary();
 }
 function updateSummary() {
   const o = readOptions(), box = $('#summary'), filled = state.slots.slice(0, state.count).filter(Boolean).length;
+  $('#folderInfo').value = filled ? `${filled} de ${state.count} muestras` : '';
   try {
     const end = validateRange(o.noteIndex, o.octave, o.range);
     box.className = 'summary';
@@ -109,6 +111,11 @@ export function initGenerator() {
   for (let o = 0; o <= 8; o++) $('#octave').append(new Option(o, o));
   $('#octave').value = 2;
   $('#voice').onchange = applyVoice;
+  $('#randomize').onchange = e => { $('#order').value = e.target.checked ? 'random' : 'sequential'; state.seed = null; updateSummary(); };
+  $('#order').addEventListener('change', e => $('#randomize').checked = e.target.value === 'random');
+  const theme = v => { $('#genWin').classList.toggle('plus-theme', v === 'plus'); try { localStorage.setItem('theme', v); } catch {} };
+  try { $('#theme').value = localStorage.getItem('theme') || 'plus'; } catch {}
+  $('#theme').onchange = e => theme(e.target.value); theme($('#theme').value);
   $('#count').onchange = e => { state.count = +e.target.value; renderSlots(); };
   $('#multi').onchange = guard(async e => { await load([...e.target.files]); e.target.value = ''; });
   dropZone($('#slots'), guard(files => load(files)));

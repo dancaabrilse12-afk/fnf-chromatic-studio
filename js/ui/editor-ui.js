@@ -24,10 +24,10 @@ const s2x = (s, w) => (s - view.from) / (view.to - view.from) * w;
 
 function draw() {
   const c = $('#edWave'); if (!ed() || !c.clientWidth) return;
-  const { g, w, h } = drawWave(c, ed().channels[0], view);
-  g.fillStyle = 'rgba(255,79,163,.22)'; g.fillRect(s2x(sel.a,w), 0, Math.max(1, s2x(sel.b,w) - s2x(sel.a,w)), h);
+  const { g, w, h } = drawWave(c, ed().channels[0], { ...view, color: '#c9d3da' });
+  g.fillStyle = 'rgba(255,138,61,.28)'; g.fillRect(s2x(sel.a,w), 0, Math.max(1, s2x(sel.b,w) - s2x(sel.a,w)), h);
   g.font = '11px system-ui';
-  ed().markers.forEach(m => { const x = s2x(m.pos, w); if (x < -40 || x > w) return; g.fillStyle = '#ffcc33'; g.fillRect(x, 0, 1, h); g.fillRect(x, 0, 30, 14); g.fillStyle = '#000'; g.fillText(m.label.slice(0,5), x+2, 11); });
+  ed().markers.forEach(m => { const x = s2x(m.pos, w); if (x < -40 || x > w) return; g.fillStyle = '#ff8a3d'; g.fillRect(x, 0, 1, h); g.fillRect(x, 0, 30, 14); g.fillStyle = '#000'; g.fillText(m.label.slice(0,5), x+2, 11); });
 }
 function render() {
   if (!ed()) return;

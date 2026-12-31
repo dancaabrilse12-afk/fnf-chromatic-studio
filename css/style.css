@@ -34,3 +34,50 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#14151a;border-top:1px 
 #toast{position:fixed;right:16px;top:64px;max-width:380px;background:#262936;border:1px solid var(--acc2);border-radius:8px;padding:10px 14px;display:none;z-index:9}
 #toast.err{border-color:#ff6b6b}#toast.show{display:block}
 #resultWave{height:110px}#edWave{height:280px;touch-action:none}
+
+/* Generador: ventana de escritorio */
+.win{max-width:620px;margin:auto;border-radius:10px;overflow:hidden;border:1px solid #888;background:#f7f7f7;color:#111;box-shadow:0 10px 40px #0008}
+.winbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;background:#e9eef6;font-size:13px}
+.winbtns{letter-spacing:.05em;opacity:.6}.themepick{font-size:12px}
+.winbody{padding:14px}.wintitle{color:#111;text-transform:none;letter-spacing:0;text-align:center;font-size:clamp(20px,6vw,32px);font-weight:800;margin:4px 0 16px}
+.line{display:flex;align-items:center;gap:8px;margin:9px 0;flex-wrap:wrap}.line.chk{justify-content:flex-start}
+.line input:not([type=checkbox]){width:130px}
+.win button,.win .btn,.win select,.win input{background:#fff;color:#111;border:1px solid #b9b9b9;border-radius:4px}
+.win .primary{background:#fdfdfd;color:#111;border-color:#777}
+.win input[type=checkbox]{width:17px;height:17px;accent-color:#0a5fb4}
+.win .hint,.win .grid label{color:#444}
+.win .box{border:1px solid #ccc;border-radius:6px;padding:10px;margin:12px 0;background:#ffffffb0}
+.win summary{cursor:pointer;font-weight:600}
+.win .summary{background:#fff;color:#0b5;border:1px solid #ccc;color:#065f46}.win .summary.bad{color:#b00020}
+.win .slot{background:#fff;border-color:#bbb}.win canvas{background:#1c1d24}
+.win .table th{background:#f7f7f7;color:#333}.win .table td,.win .table th{border-color:#ddd}
+.plus{display:none}
+.win.plus-theme{background:#ff9fdd;font-family:'Comic Sans MS','Comic Neue','Comic Relief',cursive,system-ui}
+.win.plus-theme .plus{display:inline}.win.plus-theme .winbar{background:#6f7b82;color:#fff}.win.plus-theme .winbar select{color:#111}
+.win.plus-theme .lbl{background:#ff7fc4;padding:2px 6px}
+.win.plus-theme .box{background:#ffc4ea;border-color:#e870bb}.win.plus-theme .table th{background:#ffc4ea}
+.win.plus-theme button,.win.plus-theme .btn,.win.plus-theme input,.win.plus-theme select{font-family:inherit}
+/* Slicer, editor y DWP: estilo estación de audio */
+.daw .card{background:linear-gradient(#4a535a,#3b434a);border:1px solid #23282c;border-radius:6px;box-shadow:inset 0 1px #ffffff1f}
+.daw h2{display:inline-block;background:#2b3136;color:#dfe6ea;padding:3px 14px 3px 10px;border-radius:0 0 10px 0;margin:-16px 0 10px -16px;text-transform:none;letter-spacing:0;font-size:13px}
+.daw button,.daw .btn,.daw select,.daw input{background:#2d343a;border-color:#1d2226;color:#e8eef2;border-radius:4px}
+.daw button:hover,.daw .btn:hover{border-color:#ff9a4d}
+.daw .primary{background:#ff8a3d;color:#1d1206;border-color:#ff8a3d}
+.daw .grid label,.daw .hint{color:#c3ced5}
+.daw .num{background:#8a5448!important;color:#ffe3d6!important;text-align:right;font-weight:700}
+.daw input[type=checkbox]{appearance:none;width:15px;height:15px;border-radius:50%;padding:0;background:#22282d;border:2px solid #6b757d}
+.daw input[type=checkbox]:checked{background:#ffb066;border-color:#ff7a1f;box-shadow:0 0 6px #ff7a1f}
+.daw input[type=range]{accent-color:#ff8a3d;padding:0}
+.daw canvas{background:#20262b;border:1px solid #14181b}
+.daw .table th{background:#3b434a;color:#c3ced5}.daw .table td,.daw .table th{border-color:#2b3237}
+.deck{font-size:12px;color:#c3ced5;margin:6px 0 4px}
+.start{width:100%;padding:12px}
+#extWave{height:170px;margin-top:8px;cursor:pointer}#dwpKeys{height:70px;margin:8px 0}
+/* Celular: cabecera en dos líneas y teclado más bajo */
+@media (max-width:700px){
+  header{gap:8px;padding:8px 10px;position:static}h1{flex:1}
+  nav{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto}nav button{white-space:nowrap}
+  main{padding:8px}footer .hint{display:none}footer .row{margin:6px 0}
+  #piano{height:92px}.key.w{height:86px}.key.b{height:54px}
+  body{padding-bottom:165px}
+}

@@ -10,6 +10,7 @@ import { initProjects } from './projects.js';
 export function show(tab) {
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === tab));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  dispatchEvent(new Event('resize')); // los lienzos se redibujan al hacerse visibles
   if (tab === 'edit') redrawEditor();
 }
 initPiano(); initGenerator(); initExtractor(); initEditor(); initDwp(); initProjects();

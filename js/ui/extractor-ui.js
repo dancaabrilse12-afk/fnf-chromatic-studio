@@ -1,4 +1,4 @@
-import { $, el, toast, guard, play, decodeFile, download, downloadZip, dropZone, runTask } from './common.js';
+import { $, el, toast, guard, play, decodeFile, download, downloadZip, drawWave, dropZone, runTask } from './common.js';
 import { state } from './state.js';
 import { midiName } from '../core/music.js';
 import { regionsFromMarkers, slice, noteFile } from '../core/regions.js';
@@ -40,8 +40,29 @@ function render() {
         el('button', { textContent: '✕', onclick: () => { x.regions.splice(i, 1); render(); } }))));
   });
   $('#extList').replaceChildren(table);
+  drawSlices();
 }
+function drawSlices() {
+  const x = state.ext, c = $('#extWave'); if (!x || !c.clientWidth) return;
+  const len = x.audio.channels[0].length, { g, w, h } = drawWave(c, x.audio.channels[0], { color: '#c9d3da' });
+  g.font = '10px system-ui';
+  x.regions.forEach((r, i) => {
+    const a = r.start / len * w, b = r.end / len * w;
+    if (i % 2) { g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(a, 0, b - a, h); }
+    g.fillStyle = '#ff8a3d'; g.fillRect(a, 0, 1, h); g.fillRect(a, 0, Math.min(b - a, 26), 12);
+    if (b - a > 16) { g.fillStyle = '#1d1206'; g.fillText(r.name, a + 2, 10); }
+  });
+}
+
 export function initExtractor() {
+  $('#extWave').onclick = e => {
+    const x = state.ext; if (!x) return;
+    const s = e.offsetX / $('#extWave').clientWidth * x.audio.channels[0].length;
+    const r = x.regions.find(k => s >= k.start && s < k.end);
+    if (r) play(slice(x.audio, r), x.audio.sampleRate);
+  };
+  addEventListener('resize', drawSlices);
+  document.querySelector('[data-tab=ext]').addEventListener('click', drawSlices);
   for (let m = 0; m < 128; m++) $('#extStart').append(new Option(midiName(m), m));
   $('#extStart').value = 36;
   const open = guard(async files => setExtractorAudio(await decodeFile(files[0]), files[0].name));
