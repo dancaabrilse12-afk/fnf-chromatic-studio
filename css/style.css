@@ -52,7 +52,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#14151a;border-top:1px 
 .win .slot{background:#fff;border-color:#bbb}.win canvas{background:#1c1d24}
 .win .table th{background:#f7f7f7;color:#333}.win .table td,.win .table th{border-color:#ddd}
 .plus{display:none}
-.win.plus-theme{background:#ff9fdd;font-family:'Comic Sans MS','Comic Neue','Comic Relief',cursive,system-ui}
+.win.plus-theme{background:#ff9fdd;font-family:system-ui,Roboto,Arial,sans-serif}
 .win.plus-theme .plus{display:inline}.win.plus-theme .winbar{background:#6f7b82;color:#fff}.win.plus-theme .winbar select{color:#111}
 .win.plus-theme .lbl{background:#ff7fc4;padding:2px 6px}
 .win.plus-theme .box{background:#ffc4ea;border-color:#e870bb}.win.plus-theme .table th{background:#ffc4ea}
